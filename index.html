@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Deep Space Mechanics — STFC Polaron & Infusion Calculator</title>
+  <style>
+    :root {
+      --bg-main: #0B0F17;
+      --bg-card: #131A26;
+      --bg-input: #0E1420;
+      --border: #243044;
+      --text-primary: #E6EDF3;
+      --text-secondary: #94A3B8;
+      --accent-cyan: #56B4D3;
+      --accent-amber: #E5A952;
+      --accent-green: #5CB88A;
+      --accent-red: #D96B6B;
+      --radius: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      line-height: 1.6;
+      padding: 24px 16px 48px;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent-cyan);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text-primary);
+    }
+
+    .subtitle {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      flex: 1;
+      min-width: 160px;
+      padding: 12px 16px;
+      background-color: var(--bg-card);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--accent-cyan);
+    }
+
+    .tab-btn.active {
+      background-color: #182436;
+      color: var(--accent-cyan);
+      border-color: var(--accent-cyan);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Cards */
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    .card h2 {
+      font-size: 1.15rem;
+      color: var(--accent-cyan);
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    .card h3 {
+      font-size: 1rem;
+      color: var(--accent-amber);
+      margin: 14px 0 8px;
+      font-weight: 600;
+    }
+
+    .helper-text {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+    }
+
+    /* Form controls */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-primary);
+      font-size: 1rem;
+    }
+
+    input[type="number"]:focus,
+    select:focus {
+      outline: 2px solid var(--accent-cyan);
+      border-color: transparent;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 14px;
+      cursor: pointer;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent-cyan);
+      cursor: pointer;
+    }
+
+    /* Alerts */
+    .alert {
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      margin-top: 10px;
+      border: 1px solid transparent;
+    }
+
+    .alert-ok {
+      background-color: rgba(92, 184, 138, 0.12);
+      border-color: rgba(92, 184, 138, 0.4);
+      color: #A6E3C3;
+    }
+
+    .alert-danger {
+      background-color: rgba(217, 107, 107, 0.14);
+      border-color: rgba(217, 107, 107, 0.45);
+      color: #F2B5B5;
+    }
+
+    .alert-info {
+      background-color: rgba(86, 180, 211, 0.12);
+      border-color: rgba(86, 180, 211, 0.35);
+      color: #BCE6F5;
+    }
+
+    /* Results */
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .stat-box {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--accent-cyan);
+    }
+
+    .stat-value.amber {
+      color: var(--accent-amber);
+    }
+
+    .stat-value.green {
+      color: var(--accent-green);
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 10px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 12px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background-color: var(--accent-cyan);
+      transition: width 0.25s ease;
+    }
+
+    .progress-bar.amber {
+      background-color: var(--accent-amber);
+    }
+
+    /* Tables & Lists */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--accent-amber);
+      font-weight: 600;
+      background-color: var(--bg-input);
+    }
+
+    ul.clean-list {
+      padding-left: 20px;
+      color: var(--text-primary);
+    }
+
+    ul.clean-list li {
+      margin-bottom: 8px;
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .kofi-btn {
+      display: inline-block;
+      margin-bottom: 14px;
+      padding: 10px 20px;
+      background-color: #182436;
+      color: var(--accent-amber);
+      border: 1px solid var(--accent-amber);
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    .kofi-btn:hover {
+      background-color: rgba(229, 169, 82, 0.14);
+    }
+
+    .disclaimer {
+      max-width: 680px;
+      margin: 0 auto;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand-tag">Deep Space Mechanics</div>
+      <h1>STFC Polaron &amp; Infusion Calculator</h1>
+      <p class="subtitle">Calm, plain-English combat math for Star Trek Fleet Command (Ops 50+)</p>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" role="tab" aria-selected="true" onclick="switchTab('calc', this)">
+        1. Polaron &amp; Infusion
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" onclick="switchTab('stronghold', this)">
+        2. War Strongholds
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" onclick="switchTab('ref', this)">
+        3. Systems &amp; Crew Guide
+      </button>
+    </nav>
+
+    <!-- TAB 1: POLARON & INFUSION CALCULATOR -->
+    <section id="tab-calc" class="tab-panel active">
+      <div class="card">
+        <h2>Step 1: Ship Eligibility Check</h2>
+        <div class="field">
+          <label for="ship-select">Select Your Ship Class</label>
+          <select id="ship-select" onchange="updateShipCheck()">
+            <option value="fkr">Federation Faction Ship (Eligible)</option>
+            <option value="fkr">Klingon Faction Ship (Eligible)</option>
+            <option value="fkr">Romulan Faction Ship (Eligible)</option>
+            <option value="vengeance">U.S.S. Vengeance (Eligible)</option>
+            <option value="invalid">Other / Independent / Specialty Ship (Not Eligible)</option>
+          </select>
+        </div>
+        <div id="ship-status" class="alert alert-ok">
+          <strong>Hull Cleared:</strong> FKR faction ships and the U.S.S. Vengeance can engage Polaron hostiles safely.
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Step 2: Infusion Capacitors (Damage Conversion)</h2>
+        <p class="helper-text">
+          Polaron hostiles neutralize standard weapon damage. Every <strong>1,000 Infusion Capacitors</strong> converts <strong>1%</strong> of your standard damage into Infusion Damage.
+        </p>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="cap-base">Base / Modulator / Research Capacitors</label>
+            <input type="number" id="cap-base" min="0" step="500" value="15000" oninput="calculatePolaron()" />
+          </div>
+          <div class="field">
+            <label for="cap-officers">Planetfall Officers Bonus Capacitors</label>
+            <input type="number" id="cap-officers" min="0" step="500" value="5000" oninput="calculatePolaron()" />
+          </div>
+          <div class="field">
+            <label for="cap-excelsior">U.S.S. Excelsior / Other Buffs</label>
+            <input type="number" id="cap-excelsior" min="0" step="500" value="0" oninput="calculatePolaron()" />
+          </div>
+        </div>
+
+        <label class="checkbox-row" for="cap-anomaly">
+          <input type="checkbox" id="cap-anomaly" onchange="calculatePolaron()" />
+          <span>Include Combat Zone <strong>"Infusion Capacitance"</strong> Anomaly (+8,000 Capacitors)</span>
+        </label>
+
+        <div class="results-grid">
+          <div class="stat-box">
+            <div class="stat-label">Total Infusion Capacitors</div>
+            <div class="stat-value" id="res-total-caps">20,000</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Infusion Damage Conversion</div>
+            <div class="stat-value green" id="res-infusion-pct">20.0%</div>
+          </div>
+        </div>
+
+        <div class="progress-wrap" aria-label="Infusion Damage Progress">
+          <div class="progress-bar" id="bar-infusion"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Step 3: Polaron Mitigation (Survival)</h2>
+        <p class="helper-text">
+          Polaron weapons pierce standard shields and armor. Every <strong>500 Polaron Mitigation points</strong> reduces incoming Polaron damage by <strong>1%</strong>.
+        </p>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="mit-points">Total Polaron Mitigation Points</label>
+            <input type="number" id="mit-points" min="0" step="250" value="12500" oninput="calculatePolaron()" />
+          </div>
+        </div>
+
+        <div class="results-grid">
+          <div class="stat-box">
+            <div class="stat-label">Polaron Damage Mitigated</div>
+            <div class="stat-value amber" id="res-mit-pct">25.0%</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Mitigation Tier</div>
+            <div class="stat-value" id="res-mit-note" style="font-size: 1.1rem;">Starter</div>
+          </div>
+        </div>
+
+        <div class="progress-wrap" aria-label="Polaron Mitigation Progress">
+          <div class="progress-bar amber" id="bar-mit"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: POLARON WAR STRONGHOLDS PLANNER -->
+    <section id="tab-stronghold" class="tab-panel">
+      <div class="card">
+        <h2>Polaron War Strongholds — Round-1 Decay Planner</h2>
+        <p class="helper-text">
+          Server Boss goal: stack at least <strong>100% Round-1 Hyperthermic Decay</strong> together as a server. Farm <strong>Overheating Beam Amplifiers</strong> (+4% each, 10-min buff) from hostiles within ±5 levels of your Ops near <strong>Haltorol</strong>, <strong>chu' logh</strong>, and <strong>Vor'thak</strong>. Buffs from different hostile levels stack.
+        </p>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="artifact-decay">Vulcan Ka'athyra Artifact Decay (0% – 12%)</label>
+            <input type="number" id="artifact-decay" min="0" max="12" step="1" value="8" oninput="calculateStronghold()" />
+          </div>
+          <div class="field">
+            <label for="amp-stacks">Unique Hostile-Level Amplifier Buffs (+4% each)</label>
+            <input type="number" id="amp-stacks" min="0" max="15" step="1" value="3" oninput="calculateStronghold()" />
+          </div>
+        </div>
+
+        <div class="results-grid">
+          <div class="stat-box">
+            <div class="stat-label">Your Round-1 Decay</div>
+            <div class="stat-value green" id="res-personal-decay">20%</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Players Needed for 100% Goal</div>
+            <div class="stat-value amber" id="res-players-needed">5 players</div>
+          </div>
+        </div>
+
+        <div class="alert alert-info" style="margin-top: 14px;">
+          <strong>Quick Tip:</strong> Spend any leftover <strong>Polaron Stabilizer Warp Tokens</strong> before Episode 1 ends, as unused tokens expire when the Episode closes.
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SYSTEMS & CREW REFERENCE -->
+    <section id="tab-ref" class="tab-panel">
+      <div class="card">
+        <h2>Entry-Level Polaron Systems (Level 50)</h2>
+        <p class="helper-text">Polaron hostiles scale from Level 50 up to Level 80.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Faction</th>
+              <th>Entry System (Lv 50)</th>
+              <th>Eligible Hulls</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Federation</td>
+              <td><strong>Lancis</strong></td>
+              <td>FKR Faction Ships / U.S.S. Vengeance</td>
+            </tr>
+            <tr>
+              <td>Klingon</td>
+              <td><strong>Vok'Tosh</strong></td>
+              <td>FKR Faction Ships / U.S.S. Vengeance</td>
+            </tr>
+            <tr>
+              <td>Romulan</td>
+              <td><strong>Luvash</strong></td>
+              <td>FKR Faction Ships / U.S.S. Vengeance</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>How to Unlock the Polaron (Infusion) Modulator</h3>
+        <ul class="clean-list">
+          <li><strong>Reach Ops 51:</strong> Unlocks the Outbreak progression loop, Outbreak Refinery, and Polaron Research Center.</li>
+          <li><strong>Farm Polaron Ions:</strong> Hunt Polaron hostiles in starting systems or Combat Zones (use the ambient <em>Infusion Capacitance</em> anomaly for up to +8,000 bonus capacitors).</li>
+          <li><strong>Outbreak Refinery:</strong> Exchange Polaron Ions for the Epic Polaron Modulator (Forbidden Tech), Planetfall officer upgrades, and Polaron Research.</li>
+        </ul>
+
+        <h3>Key Infusion Capacitor Officers &amp; Buffs</h3>
+        <ul class="clean-list">
+          <li><strong>Planetfall Uhura:</strong> <em>Copious Capacitors</em> + extra Polaron Ions below deck.</li>
+          <li><strong>Planetfall Kirk, Ortegas &amp; Scotty:</strong> Standard and Below Deck abilities boosting Infusion Capacitors.</li>
+          <li><strong>U.S.S. Excelsior Buff:</strong> Bonus capacitors when fighting a target matching your ship's faction.</li>
+        </ul>
+      </div>
+    </section>
+
+    <footer>
+      <a class="kofi-btn" href="https://ko-fi.com/deepspacemechanics" target="_blank" rel="noopener noreferrer">
+        Fuel the Warp Core on Ko-fi
+      </a>
+      <p class="disclaimer">
+        Deep Space Mechanics is an independent, unofficial fan project and is not affiliated with, endorsed, sponsored, or specifically approved by Scopely, Inc., CBS Studios Inc., or Paramount Pictures Corporation. Star Trek™ Fleet Command is © 2026 Scopely, Inc. TM &amp; © CBS Studios Inc. © 2026 Paramount Pictures Corp. STAR TREK and related marks and logos are trademarks of CBS Studios Inc. All Rights Reserved.
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.remove('active');
+        b.setAttribute('aria-selected', 'false');
+      });
+      document.getElementById('tab-' + tabId).classList.add('active');
+      btn.classList.add('active');
+      btn.setAttribute('aria-selected', 'true');
+    }
+
+    function updateShipCheck() {
+      const val = document.getElementById('ship-select').value;
+      const box = document.getElementById('ship-status');
+      if (val === 'invalid') {
+        box.className = 'alert alert-danger';
+        box.innerHTML = '<strong>Warning — Unsupported Hull:</strong> Polaron hostiles instantly destroy non-FKR ships (except the U.S.S. Vengeance). Switch to a Federation, Klingon, or Romulan faction ship.';
+      } else {
+        box.className = 'alert alert-ok';
+        box.innerHTML = '<strong>Hull Cleared:</strong> FKR faction ships and the U.S.S. Vengeance can engage Polaron hostiles safely.';
+      }
+    }
+
+    function calculatePolaron() {
+      const base = Math.max(0, Number(document.getElementById('cap-base').value) || 0);
+      const officers = Math.max(0, Number(document.getElementById('cap-officers').value) || 0);
+      const excelsior = Math.max(0, Number(document.getElementById('cap-excelsior').value) || 0);
+      const anomaly = document.getElementById('cap-anomaly').checked ? 8000 : 0;
+
+      const totalCaps = base + officers + excelsior + anomaly;
+      const infusionPct = totalCaps / 1000;
+
+      document.getElementById('res-total-caps').textContent = totalCaps.toLocaleString();
+      document.getElementById('res-infusion-pct').textContent = infusionPct.toFixed(1) + '%';
+      document.getElementById('bar-infusion').style.width = Math.min(100, infusionPct) + '%';
+
+      const mitPoints = Math.max(0, Number(document.getElementById('mit-points').value) || 0);
+      const mitPct = mitPoints / 500;
+
+      document.getElementById('res-mit-pct').textContent = mitPct.toFixed(1) + '%';
+      document.getElementById('bar-mit').style.width = Math.min(100, mitPct) + '%';
+
+      let note = 'Low — High Hull Loss';
+      if (mitPct >= 70) note = 'Endgame Ready';
+      else if (mitPct >= 45) note = 'Solid Farming Tier';
+      else if (mitPct >= 20) note = 'Entry-Level Starter';
+      document.getElementById('res-mit-note').textContent = note;
+    }
+
+    function calculateStronghold() {
+      const artifact = Math.min(12, Math.max(0, Number(document.getElementById('artifact-decay').value) || 0));
+      const amps = Math.max(0, Number(document.getElementById('amp-stacks').value) || 0);
+      const totalDecay = artifact + (amps * 4);
+
+      document.getElementById('res-personal-decay').textContent = totalDecay + '%';
+      if (totalDecay <= 0) {
+        document.getElementById('res-players-needed').textContent = 'Need Decay';
+      } else {
+        const needed = Math.ceil(100 / totalDecay);
+        document.getElementById('res-players-needed').textContent = needed + (needed === 1 ? ' player' : ' players');
+      }
+    }
+
+    // Initialize defaults
+    calculatePolaron();
+    calculateStronghold();
+  </script>
+</body>
+</html>
