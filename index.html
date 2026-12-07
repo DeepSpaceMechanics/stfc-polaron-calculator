@@ -355,6 +355,9 @@
 
         <div class="progress-wrap" aria-label="Polaron Mitigation Progress">
           <div class="progress-bar amber" id="bar-mit"></div>
+          <div class="dsm-discord-row">
+  <button type="button" class="dsm-discord-btn" onclick="copyPolaronDiscord()">Copy Polaron Setup for Discord</button>
+</div>
         </div>
       </div>
     </section>
@@ -392,6 +395,9 @@
         <div class="alert alert-info" style="margin-top: 14px;">
           <strong>Quick Tip:</strong> Spend any leftover <strong>Polaron Stabilizer Warp Tokens</strong> before Episode 1 ends, as unused tokens expire when the Episode closes.
         </div>
+        <div class="dsm-discord-row">
+  <button type="button" class="dsm-discord-btn" onclick="copyStrongholdDiscord()">Copy Stronghold Plan for Discord</button>
+</div>
       </div>
     </section>
 
@@ -523,6 +529,31 @@
 
     calculatePolaron();
     calculateStronghold();
+    function copyPolaronDiscord() {
+  var ship = document.getElementById("ship-select");
+  var shipName = ship.options[ship.selectedIndex].text;
+  var caps = document.getElementById("res-total-caps").textContent;
+  var infPct = document.getElementById("res-infusion-pct").textContent;
+  var mitPct = document.getElementById("res-mit-pct").textContent;
+  var mitTier = document.getElementById("res-mit-note").textContent;
+  var ops = window.DSM ? window.DSM.getOps() : 52;
+  DSM.copyForDiscord(
+    "**STFC Polaron & Infusion Setup (Ops " + ops + ")**\n" +
+    "• Hull: " + shipName + "\n" +
+    "• Infusion: " + caps + " caps (" + infPct + " conversion)\n" +
+    "• Polaron Mitigation: " + mitPct + " (" + mitTier + ")"
+  );
+}
+
+function copyStrongholdDiscord() {
+  var decay = document.getElementById("res-personal-decay").textContent;
+  var needed = document.getElementById("res-players-needed").textContent;
+  DSM.copyForDiscord(
+    "**Polaron War Strongholds — Round-1 Decay**\n" +
+    "• Personal Round-1 Decay: **" + decay + "**\n" +
+    "• Players Needed for 100% Goal: **" + needed + "**"
+  );
+}
   </script>
   <script src="https://deepspacemechanics.github.io/assets/dsm-shared.js"></script>
   <script>DSM.renderNav("dsmNavHost", "polaron");</script>
