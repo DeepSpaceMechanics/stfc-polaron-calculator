@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Deep Space Mechanics — STFC Polaron &amp; Infusion Calculator</title>
+  <link rel="stylesheet" href="https://deepspacemechanics.github.io/assets/dsm-shared.css" />
   <style>
     :root {
       --bg-main: #0B0F17;
@@ -253,10 +254,7 @@
 </head>
 <body>
   <div class="container">
-    <nav class="top-nav">
-      <a class="back-link" href="https://deepspacemechanics.github.io/">&larr; Back to Deep Space Mechanics Hub</a>
-      <a class="back-link" href="https://deepspacemechanics.github.io/stfc-ship-atlas/">Browse Polaron-Cleared Ships in Atlas &rarr;</a>
-    </nav>
+    <div id="dsmNavHost"></div>
 
     <header>
       <div class="brand-tag">Deep Space Mechanics &bull; Tool #1</div>
@@ -535,18 +533,8 @@
     calculatePolaron();
     calculateStronghold();
   </script>
-  <script>
-    document.addEventListener('click', function (e) {
-      var link = e.target.closest('a[href*="ko-fi.com/deepspacemechanics"]');
-      if (link && window.goatcounter && window.goatcounter.count) {
-        window.goatcounter.count({
-          path: 'outbound-kofi' + (link.href.indexOf('/shop') !== -1 ? '-shop' : '-tip'),
-          title: 'Ko-fi Click: ' + (link.textContent || '').trim(),
-          event: true
-        });
-      }
-    });
-  </script>
+  <script src="https://deepspacemechanics.github.io/assets/dsm-shared.js"></script>
+<script>DSM.renderNav("dsmNavHost", "polaron");</script>
   <script data-goatcounter="https://deepspacemechanics.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
