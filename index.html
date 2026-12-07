@@ -241,6 +241,8 @@
     .kofi-btn:hover { background-color: rgba(229, 169, 82, 0.24); }
 
     .disclaimer { max-width: 680px; margin: 0 auto; line-height: 1.5; }
+
+    .dsm-discord-row { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
   </style>
 </head>
 <body>
@@ -355,9 +357,9 @@
 
         <div class="progress-wrap" aria-label="Polaron Mitigation Progress">
           <div class="progress-bar amber" id="bar-mit"></div>
-          <div class="dsm-discord-row">
-  <button type="button" class="dsm-discord-btn" onclick="copyPolaronDiscord()">Copy Polaron Setup for Discord</button>
-</div>
+        </div>
+        <div class="dsm-discord-row">
+          <button type="button" class="dsm-discord-btn" onclick="copyPolaronDiscord(this)">Copy Polaron Setup for Discord</button>
         </div>
       </div>
     </section>
@@ -396,8 +398,8 @@
           <strong>Quick Tip:</strong> Spend any leftover <strong>Polaron Stabilizer Warp Tokens</strong> before Episode 1 ends, as unused tokens expire when the Episode closes.
         </div>
         <div class="dsm-discord-row">
-  <button type="button" class="dsm-discord-btn" onclick="copyStrongholdDiscord()">Copy Stronghold Plan for Discord</button>
-</div>
+          <button type="button" class="dsm-discord-btn" onclick="copyStrongholdDiscord(this)">Copy Stronghold Decay Plan for Discord</button>
+        </div>
       </div>
     </section>
 
@@ -453,12 +455,12 @@
       <div class="footer-actions">
         <a class="kofi-btn" href="https://ko-fi.com/deepspacemechanics/shop" target="_blank" rel="noopener noreferrer">$5 G4&ndash;G7 Companion Pack (v2.0)</a>
         <a class="kofi-btn" href="https://ko-fi.com/deepspacemechanics" target="_blank" rel="noopener noreferrer">Fuel the Warp Core on Ko-fi</a>
-        <a class="back-link" href="https://deepspacemechanics.github.io/">All 5 Free STFC Tools</a>
+        <a class="back-link" href="https://deepspacemechanics.github.io/">All 6 Free STFC Tools</a>
         <a class="back-link" href="https://deepspacemechanics.github.io/stfc-ship-atlas/">110-Ship Atlas</a>
         <a class="back-link" href="https://www.youtube.com/@DeepSpaceMechanics" target="_blank" rel="noopener noreferrer">YouTube Briefings</a>
       </div>
       <p class="disclaimer">
-        Deep Space Mechanics is an independent, unofficial fan project and is not affiliated with, endorsed, sponsored, or specifically approved by Scopely, Inc., CBS Studios Inc., or Paramount Pictures Corporation. Star Trek&trade; Fleet Command is &copy; 2026 Scopely, Inc. TM &amp; &copy; CBS Studios Inc. &copy; 2026 Paramount Pictures Corp. STAR TREK and related marks and logos are trademarks of CBS Studios Inc. All Rights Reserved.
+        Deep Space Mechanics is an independent, unofficial fan project and is not affiliated with, endorsed, sponsored, or specifically approved by Scopely, Inc., CBS Studios Inc., or Paramount Pictures Corporation. Star Trek&trade; Fleet Command is &copy; 2026 Scopely. TM &amp; &copy; CBS Studios Inc. &copy; 2026 Paramount Pictures Corp. STAR TREK and related marks and logos are trademarks of CBS Studios Inc. All Rights Reserved.
       </p>
     </footer>
   </div>
@@ -527,33 +529,35 @@
       }
     }
 
+    function copyPolaronDiscord(btn) {
+      var shipSel = document.getElementById('ship-select');
+      var shipTxt = shipSel.options[shipSel.selectedIndex].text;
+      var caps = document.getElementById('res-total-caps').textContent;
+      var infPct = document.getElementById('res-infusion-pct').textContent;
+      var mitPct = document.getElementById('res-mit-pct').textContent;
+      var mitTier = document.getElementById('res-mit-note').textContent;
+      var ops = window.DSM ? window.DSM.getOps() : 52;
+      var msg = "**STFC Polaron & Infusion Setup (Ops " + ops + ")**\n" +
+        "• **Hull:** " + shipTxt + "\n" +
+        "• **Infusion Capacitors:** " + caps + " (**" + infPct + "** Infusion Damage Conversion)\n" +
+        "• **Polaron Mitigation:** **" + mitPct + "** (" + mitTier + ")";
+      if (window.DSM) window.DSM.copyForDiscord(msg);
+    }
+
+    function copyStrongholdDiscord(btn) {
+      var decay = document.getElementById('res-personal-decay').textContent;
+      var needed = document.getElementById('res-players-needed').textContent;
+      var amps = document.getElementById('amp-stacks').value;
+      var art = document.getElementById('artifact-decay').value;
+      var msg = "**Polaron War Strongholds — Round-1 Decay Plan**\n" +
+        "• **Vulcan Ka'athyra Artifact:** " + art + "%\n" +
+        "• **Overheating Beam Amp Stacks:** " + amps + " (+4% each)\n" +
+        "• **Personal Round-1 Decay:** **" + decay + "** (Need **" + needed + "** at this level for 100% Server Goal)";
+      if (window.DSM) window.DSM.copyForDiscord(msg);
+    }
+
     calculatePolaron();
     calculateStronghold();
-    function copyPolaronDiscord() {
-  var ship = document.getElementById("ship-select");
-  var shipName = ship.options[ship.selectedIndex].text;
-  var caps = document.getElementById("res-total-caps").textContent;
-  var infPct = document.getElementById("res-infusion-pct").textContent;
-  var mitPct = document.getElementById("res-mit-pct").textContent;
-  var mitTier = document.getElementById("res-mit-note").textContent;
-  var ops = window.DSM ? window.DSM.getOps() : 52;
-  DSM.copyForDiscord(
-    "**STFC Polaron & Infusion Setup (Ops " + ops + ")**\n" +
-    "• Hull: " + shipName + "\n" +
-    "• Infusion: " + caps + " caps (" + infPct + " conversion)\n" +
-    "• Polaron Mitigation: " + mitPct + " (" + mitTier + ")"
-  );
-}
-
-function copyStrongholdDiscord() {
-  var decay = document.getElementById("res-personal-decay").textContent;
-  var needed = document.getElementById("res-players-needed").textContent;
-  DSM.copyForDiscord(
-    "**Polaron War Strongholds — Round-1 Decay**\n" +
-    "• Personal Round-1 Decay: **" + decay + "**\n" +
-    "• Players Needed for 100% Goal: **" + needed + "**"
-  );
-}
   </script>
   <script src="https://deepspacemechanics.github.io/assets/dsm-shared.js"></script>
   <script>DSM.renderNav("dsmNavHost", "polaron");</script>
